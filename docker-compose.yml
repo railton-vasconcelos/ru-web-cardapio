@@ -1,0 +1,12 @@
+services:
+  ru-cardapio:
+    build: .
+    container_name: ru-ufc-cardapio
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - DATA_DIR=/app/data
+      - TZ=America/Fortaleza
+    volumes:
+      - ./data:/app/data
