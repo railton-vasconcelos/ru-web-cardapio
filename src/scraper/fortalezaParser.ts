@@ -39,7 +39,10 @@ function extractItemsFromCell($: cheerio.CheerioAPI, cell: cheerio.Cheerio<AnyNo
     }
 
     if (line && !/^\(contém/i.test(line)) {
-      items.push(line);
+      const hasLactose = seg$('span.lactose').length > 0;
+      const hasGluten = seg$('span.gluten').length > 0;
+      const tags = `${hasLactose ? '[L]' : ''}${hasGluten ? '[G]' : ''}`;
+      items.push(tags ? `${line} ${tags}` : line);
     }
   }
 

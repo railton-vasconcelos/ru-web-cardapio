@@ -64,11 +64,11 @@ describe('parseFortalezaDayHtml', () => {
 
     expect(parsed.status).toBe('disponivel');
     expect(parsed.desjejum?.exclusivoResidencia).toBe(true);
-    expect(parsed.desjejum?.bebidas).toEqual(['Café', 'Leite integral']);
+    expect(parsed.desjejum?.bebidas).toEqual(['Café', 'Leite integral [L]']);
     expect(parsed.almoco?.principal).toEqual(['Carne do Sol', 'Peixe Assado']);
     expect(parsed.almoco?.vegetariano).toEqual(['Refogado de Soja']);
     expect(parsed.almoco?.suco).toEqual(['Cajá']);
-    expect(parsed.jantar?.principal).toEqual(['Torta de Calabresa', 'Cubos Frango à Chinesa']);
+    expect(parsed.jantar?.principal).toEqual(['Torta de Calabresa [L]', 'Cubos Frango à Chinesa']);
   });
 
   it('rejects interior campuses such as Quixadá or Sobral', () => {

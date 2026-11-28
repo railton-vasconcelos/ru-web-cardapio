@@ -8,6 +8,35 @@ import type { MenuStore } from '../storage/menuStore.js';
 import type { DayMenu, WeeklyMenu } from '../types/menu.js';
 import { getIsoWeekId, getLocalDateParts, getWeekdaysForDate } from './dateUtils.js';
 
+function detectMenuChanges(previous: WeeklyMenu, next: WeeklyMenu): string[] {
+  if (previous.weekId !== next.weekId) return [];
+  const changes: string[] = [];
+
+  for (const nextDay of next.days) {
+    const prevDay = previous.days.find((d) => d.date === nextDay.date);
+    if (!prevDay) continue;
+
+    if (prevDay.status !== nextDay.status) {
+      changes.push(`• *${nextDay.weekday} (${nextDay.date}):* status alterado para _${nextDay.status}_`);
+      continue;
+    }
+
+    const prevAlmoco = prevDay.almoco?.principal.join(' / ') ?? '';
+    const nextAlmoco = nextDay.almoco?.principal.join(' / ') ?? '';
+    if (prevAlmoco !== nextAlmoco) {
+      changes.push(`• *${nextDay.weekday} (Almoço):* ${nextAlmoco || 'removido'}`);
+    }
+
+    const prevJantar = prevDay.jantar?.principal.join(' / ') ?? '';
+    const nextJantar = nextDay.jantar?.principal.join(' / ') ?? '';
+    if (prevJantar !== nextJantar) {
+      changes.push(`• *${nextDay.weekday} (Jantar):* ${nextJantar || 'removido'}`);
+    }
+  }
+
+  return changes;
+}
+
 export async function syncWeeklyMenuJob(
   env: EnvConfig,
   store: MenuStore,
@@ -40,8 +69,23 @@ export async function syncWeeklyMenuJob(
       days,
     };
 
+    const previousMenu = await store.loadLatestMenu().catch(() => null);
     await store.saveWeeklyMenu(weeklyMenu);
     console.log(`✅ [Sync] Semana ${weekId} salva com ${days.length} dias.`);
+
+    if (previousMenu && env.WHATSAPP_CHANNEL_JID) {
+      const changes = detectMenuChanges(previousMenu, weeklyMenu);
+      if (changes.length > 0) {
+        const errata = [
+          `📢 *Atualização no Cardápio (${weekId})*`,
+          ...changes,
+        ].join('\n');
+        await dispatcher.sendText(env.WHATSAPP_CHANNEL_JID, errata).catch((err) => {
+          console.error('❌ [Sync] Falha ao enviar errata:', err);
+        });
+      }
+    }
+
     return weeklyMenu;
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);

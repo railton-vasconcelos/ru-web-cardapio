@@ -97,15 +97,20 @@ export function formatDailyWhatsAppMessage(
     sections.push('', '┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈', '', ...desjejumLines);
   }
 
-  if (tomorrow && tomorrow.status === 'disponivel') {
-    const almocoSpoiler = tomorrow.almoco?.principal.join(' / ');
-    const jantarSpoiler = tomorrow.jantar?.principal.join(' / ');
+  if (tomorrow) {
+    const nextDayName = WEEKDAY_LABEL[tomorrow.weekday].split('-')[0];
+    if (tomorrow.status === 'sem_funcionamento') {
+      const motivo = tomorrow.motivoIndisponibilidade ?? 'Sem funcionamento';
+      sections.push('', '━━━━━━━━━━━━━━━━━━', `⚠️ *Amanhã (${nextDayName}):* ${motivo}`);
+    } else if (tomorrow.status === 'disponivel') {
+      const almocoSpoiler = tomorrow.almoco?.principal.join(' / ');
+      const jantarSpoiler = tomorrow.jantar?.principal.join(' / ');
 
-    if (almocoSpoiler || jantarSpoiler) {
-      const nextDayName = WEEKDAY_LABEL[tomorrow.weekday].split('-')[0];
-      sections.push('', '━━━━━━━━━━━━━━━━━━', `🔮 *Spoiler de amanhã (${nextDayName}):*`);
-      if (almocoSpoiler) sections.push(`☀️ *Almoço:* ${almocoSpoiler}`);
-      if (jantarSpoiler) sections.push(`🌙 *Jantar:* ${jantarSpoiler}`);
+      if (almocoSpoiler || jantarSpoiler) {
+        sections.push('', '━━━━━━━━━━━━━━━━━━', `🔮 *Spoiler de amanhã (${nextDayName}):*`);
+        if (almocoSpoiler) sections.push(`☀️ *Almoço:* ${almocoSpoiler}`);
+        if (jantarSpoiler) sections.push(`🌙 *Jantar:* ${jantarSpoiler}`);
+      }
     }
   }
 
