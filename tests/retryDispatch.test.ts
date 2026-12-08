@@ -34,7 +34,7 @@ let dir: string;
 let store: MenuStore;
 const dispatcher = {
   sendText: vi.fn(async () => {}),
-  sendImageAsDocument: vi.fn(async () => {}),
+  sendImage: vi.fn(async () => {}),
   sendAdminAlert: vi.fn(async () => {}),
 };
 const d = dispatcher as unknown as EvolutionDispatcher;
@@ -62,7 +62,7 @@ afterEach(() => fs.rm(dir, { recursive: true, force: true }));
 describe('retry of unpublished menu', () => {
   it('sends only the notice at 06:00, then card and daily once when published', async () => {
     await emptyMonday();
-    expect(dispatcher.sendImageAsDocument).not.toHaveBeenCalled();
+    expect(dispatcher.sendImage).not.toHaveBeenCalled();
     expect(dispatcher.sendText).toHaveBeenCalledTimes(1);
 
     site(() => EMPTY);
@@ -72,7 +72,7 @@ describe('retry of unpublished menu', () => {
     site(() => FULL);
     await retryPendingDispatchJob(env, store, d, MON_0720);
     await retryPendingDispatchJob(env, store, d, MON_0720);
-    expect(dispatcher.sendImageAsDocument).toHaveBeenCalledTimes(1);
+    expect(dispatcher.sendImage).toHaveBeenCalledTimes(1);
     expect(dispatcher.sendText).toHaveBeenCalledTimes(2); // notice + menu, no erratum
   });
 
@@ -80,9 +80,9 @@ describe('retry of unpublished menu', () => {
     await emptyMonday();
     site((url) => (url.endsWith('2026-12-07') ? EMPTY : FULL));
     await retryPendingDispatchJob(env, store, d, MON_0720);
-    expect(dispatcher.sendImageAsDocument).not.toHaveBeenCalled();
+    expect(dispatcher.sendImage).not.toHaveBeenCalled();
     await retryPendingDispatchJob(env, store, d, MON_2000);
-    expect(dispatcher.sendImageAsDocument).toHaveBeenCalledTimes(1);
+    expect(dispatcher.sendImage).toHaveBeenCalledTimes(1);
   });
 
   it('does nothing without a pending dispatch', async () => {

@@ -51,3 +51,18 @@ export function getWeekdaysForDate(referenceIsoDate: string): Array<{ date: stri
     return { date, weekday };
   });
 }
+
+const MONTHS = [
+  'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
+  'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro',
+];
+
+/** "07 a 11 de dezembro", or "30 de novembro a 04 de dezembro" across months. */
+export function formatPeriodBr(firstIso: string, lastIso: string): string {
+  const [, m1, d1] = firstIso.split('-');
+  const [, m2, d2] = lastIso.split('-');
+  const month = (m: string) => MONTHS[Number(m) - 1];
+  return m1 === m2
+    ? `${d1} a ${d2} de ${month(m2)}`
+    : `${d1} de ${month(m1)} a ${d2} de ${month(m2)}`;
+}

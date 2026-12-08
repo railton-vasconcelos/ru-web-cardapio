@@ -6,7 +6,7 @@ import { parseFortalezaDayHtml } from '../scraper/fortalezaParser.js';
 import { fetchHtmlWithRetry } from '../scraper/ufcClient.js';
 import type { MenuStore } from '../storage/menuStore.js';
 import type { DayMenu, WeeklyMenu } from '../types/menu.js';
-import { getIsoWeekId, getLocalDateParts, getWeekdaysForDate } from './dateUtils.js';
+import { formatPeriodBr, getIsoWeekId, getLocalDateParts, getWeekdaysForDate } from './dateUtils.js';
 
 function detectMenuChanges(previous: WeeklyMenu, next: WeeklyMenu): string[] {
   if (previous.weekId !== next.weekId) return [];
@@ -115,6 +115,11 @@ function resolveTargetJid(env: EnvConfig): string {
   return env.WHATSAPP_CHANNEL_JID ?? 'DRY_RUN@newsletter';
 }
 
+export function weeklyCardCaption(menu: WeeklyMenu): string {
+  const period = formatPeriodBr(menu.days[0].date, menu.days[menu.days.length - 1].date);
+  return `📅 *Visão Geral da Semana — ${period}*\nRU UFC Fortaleza`;
+}
+
 async function sendWeeklyCard(
   dispatcher: EvolutionDispatcher,
   targetJid: string,
@@ -122,10 +127,10 @@ async function sendWeeklyCard(
 ): Promise<boolean> {
   try {
     const pngBuffer = await renderWeeklyCardPng(menu);
-    await dispatcher.sendImageAsDocument(
+    await dispatcher.sendImage(
       targetJid,
       pngBuffer,
-      `📅 *Visão Geral da Semana (${menu.weekId}) — RU UFC Fortaleza*`
+      weeklyCardCaption(menu)
     );
     console.log(`🖼️ [Dispatch] Card semanal (${menu.weekId}) enviado.`);
     return true;

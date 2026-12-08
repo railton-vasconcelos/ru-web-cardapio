@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
+import { formatPeriodBr } from '../scheduler/dateUtils.js';
 import type { DayMenu, DesjejumInfo, MealItems, WeeklyMenu, Weekday } from '../types/menu.js';
 
 const WEEKDAY_SHORT: Record<Weekday, string> = {
@@ -31,172 +32,71 @@ function el(
   };
 }
 
-function renderLabeledLine(label: string, items?: string[]) {
+const WIDTH = 1080;
+const MAX_SIDE = 4096; // largest side WhatsApp keeps for HD photos
+
+function line(label: string, items: string[] | undefined) {
   if (!items || items.length === 0) return null;
-  return el(
-    'div',
-    {
-      display: 'flex',
-      flexDirection: 'column',
-      fontSize: 10.5,
-      lineHeight: 1.3,
-      color: '#334155',
-      marginBottom: 3,
-    },
-    [
-      el('span', { fontWeight: 700, color: '#0f172a' }, `${label}: `),
-      el('span', {}, items.join(', ')),
-    ]
-  );
+  return el('div', { display: 'flex', marginTop: 5, fontSize: 19, lineHeight: 1.3 }, [
+    el('div', { display: 'flex', width: 118, flexShrink: 0, color: '#64748b' }, label),
+    el('div', { display: 'flex', flex: 1, color: '#1e293b' }, items.join(', ')),
+  ]);
 }
 
-function renderMealBox(
-  title: string,
-  bgColor: string,
-  borderColor: string,
-  titleColor: string,
-  meal?: MealItems
-) {
+function renderMeal(title: string, background: string, color: string, meal?: MealItems) {
   const rows = meal
     ? [
-        renderLabeledLine('Principal', meal.principal),
-        renderLabeledLine('Vegetariano', meal.vegetariano),
-        renderLabeledLine('Acomp.', meal.acompanhamentos),
-        renderLabeledLine('Guarnição', meal.guarnicao),
-        renderLabeledLine('Salada', meal.salada),
-        renderLabeledLine('Sobremesa', meal.sobremesa),
-        renderLabeledLine('Suco', meal.suco),
+        // Main dishes get one large line each: it is what people look for first
+        ...meal.principal.map((dish) =>
+          el('div', { display: 'flex', fontSize: 23, fontWeight: 700, lineHeight: 1.25, color: '#0f172a', marginBottom: 4 }, dish)
+        ),
+        meal.vegetariano.length > 0
+          ? el('div', { display: 'flex', fontSize: 20, lineHeight: 1.3, color: '#15803d', marginTop: 2, marginBottom: 6 }, `Veg: ${meal.vegetariano.join(', ')}`)
+          : null,
+        line('Acomp.', meal.acompanhamentos),
+        line('Guarnição', meal.guarnicao),
+        line('Salada', meal.salada),
+        line('Sobremesa', meal.sobremesa),
+        line('Suco', meal.suco),
       ].filter(Boolean)
-    : [];
+    : [el('div', { display: 'flex', fontSize: 20, color: '#64748b' }, 'Não disponível')];
 
-  return el(
-    'div',
-    {
-      display: 'flex',
-      flexDirection: 'column',
-      backgroundColor: bgColor,
-      borderRadius: 8,
-      padding: 9,
-      borderLeft: `4px solid ${borderColor}`,
-    },
-    [
-      el(
-        'div',
-        { fontSize: 11, fontWeight: 700, color: titleColor, marginBottom: 4 },
-        title
-      ),
-      ...(rows.length > 0
-        ? rows
-        : [el('div', { fontSize: 10.5, color: '#64748b' }, 'Não disponível')]),
-    ]
-  );
+  return el('div', { display: 'flex', flexDirection: 'column', width: 498, backgroundColor: background, borderRadius: 14, padding: 16 }, [
+    el('div', { display: 'flex', fontSize: 18, fontWeight: 700, color, marginBottom: 10 }, title),
+    ...rows,
+  ]);
 }
 
-function renderDesjejumBox(desjejum?: DesjejumInfo) {
+function renderDesjejum(desjejum?: DesjejumInfo) {
   if (!desjejum || desjejum.itens.length === 0) return null;
-
-  const rows = [
-    renderLabeledLine('Bebidas', desjejum.bebidas),
-    renderLabeledLine('Pães', desjejum.paes),
-    renderLabeledLine('Frutas', desjejum.frutas),
-    renderLabeledLine('Especial', desjejum.especial),
-  ].filter(Boolean);
-
-  return el(
-    'div',
-    {
-      display: 'flex',
-      flexDirection: 'column',
-      backgroundColor: '#f0fdf4',
-      borderRadius: 8,
-      padding: 9,
-      borderLeft: '4px solid #16a34a',
-    },
-    [
-      el(
-        'div',
-        { fontSize: 10.5, fontWeight: 700, color: '#15803d', marginBottom: 3 },
-        'DESJEJUM (Exclusivo Residência)'
-      ),
-      ...(rows.length > 0
-        ? rows
-        : [el('div', { fontSize: 10.5, color: '#334155' }, desjejum.itens.join(', '))]),
-    ]
-  );
+  return el('div', { display: 'flex', fontSize: 16, lineHeight: 1.35, color: '#64748b', marginTop: 10 }, `Desjejum (residentes): ${desjejum.itens.join(', ')}`);
 }
 
-function renderDayColumn(day: DayMenu) {
-  const isClosed = day.status === 'sem_funcionamento';
-
-  const body = isClosed
-    ? el(
-        'div',
-        {
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'center',
-          alignItems: 'center',
-          flex: 1,
-          padding: 12,
-          backgroundColor: '#fef2f2',
-          borderRadius: 8,
-          color: '#991b1b',
-          fontSize: 13,
-          textAlign: 'center',
-        },
-        day.motivoIndisponibilidade ?? 'Sem funcionamento'
-      )
-    : el(
-        'div',
-        { display: 'flex', flexDirection: 'column', gap: 8, flex: 1 },
-        [
-          renderDesjejumBox(day.desjejum),
-          renderMealBox('ALMOÇO', '#fffbeb', '#d97706', '#b45309', day.almoco),
-          renderMealBox('JANTAR', '#eff6ff', '#2563eb', '#1d4ed8', day.jantar),
-        ].filter(Boolean)
-      );
+function renderDay(day: DayMenu) {
+  const body =
+    day.status === 'sem_funcionamento'
+      ? el('div', { display: 'flex', justifyContent: 'center', backgroundColor: '#fef2f2', borderRadius: 14, padding: 24, fontSize: 21, color: '#991b1b' }, day.motivoIndisponibilidade ?? 'Sem funcionamento')
+      : el('div', { display: 'flex', justifyContent: 'space-between' }, [
+          renderMeal('ALMOÇO', '#fff7e6', '#b45309', day.almoco),
+          renderMeal('JANTAR', '#eef4ff', '#1d4ed8', day.jantar),
+        ]);
 
   return el(
     'div',
-    {
-      display: 'flex',
-      flexDirection: 'column',
-      flex: 1,
-      backgroundColor: '#ffffff',
-      borderRadius: 12,
-      padding: 10,
-      border: '1px solid #e5e7eb',
-      gap: 8,
-    },
+    { display: 'flex', flexDirection: 'column', backgroundColor: '#ffffff', borderRadius: 20, padding: 16, marginTop: 16, border: '1px solid #e2e8f0' },
     [
-      el(
-        'div',
-        {
-          display: 'flex',
-          flexDirection: 'column',
-          borderBottom: '1px solid #e5e7eb',
-          paddingBottom: 6,
-        },
-        [
-          el(
-            'div',
-            { fontSize: 14, fontWeight: 700, color: '#0f172a' },
-            WEEKDAY_SHORT[day.weekday]
-          ),
-          el(
-            'div',
-            { fontSize: 11.5, color: '#64748b' },
-            formatDateBr(day.date)
-          ),
-        ]
-      ),
+      el('div', { display: 'flex', alignItems: 'center', marginBottom: 12 }, [
+        el('div', { display: 'flex', fontSize: 28, fontWeight: 700, color: '#0f172a' }, WEEKDAY_SHORT[day.weekday]),
+        el('div', { display: 'flex', fontSize: 24, color: '#64748b', marginLeft: 14 }, formatDateBr(day.date)),
+      ]),
       body,
-    ]
+      renderDesjejum(day.desjejum),
+    ].filter(Boolean)
   );
 }
 
 /**
- * Renders the complete weekly overview card (Mon-Fri, all items) as a PNG buffer using Satori + Resvg.
+ * Renders the weekly overview as a portrait PNG (one block per day), sized for reading on a phone.
  */
 export async function renderWeeklyCardPng(
   menu: WeeklyMenu,
@@ -207,97 +107,40 @@ export async function renderWeeklyCardPng(
     fs.readFile(path.join(fontsDir, 'DejaVuSans-Bold.ttf')),
   ]);
 
-  const width = 1500;
-  const height = 980;
+  const first = menu.days[0];
+  const last = menu.days[menu.days.length - 1];
+  const period = first && last ? `De ${formatPeriodBr(first.date, last.date)}` : menu.weekId;
 
   const vdom = el(
     'div',
-    {
-      display: 'flex',
-      flexDirection: 'column',
-      width,
-      height,
-      backgroundColor: '#f8fafc',
-      padding: 24,
-      fontFamily: 'DejaVu Sans',
-      justifyContent: 'space-between',
-    },
+    { display: 'flex', flexDirection: 'column', width: WIDTH, backgroundColor: '#f1f5f9', padding: 20, fontFamily: 'DejaVu Sans' },
     [
-      el(
-        'div',
-        {
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          marginBottom: 12,
-        },
-        [
-          el('div', { display: 'flex', flexDirection: 'column' }, [
-            el(
-              'div',
-              { fontSize: 26, fontWeight: 700, color: '#0f172a' },
-              'CARDÁPIO SEMANAL COMPLETO — RU UFC FORTALEZA'
-            ),
-            el(
-              'div',
-              { fontSize: 14, color: '#475569', marginTop: 4 },
-              'Pici • Benfica • Porangabuçu • Labomar'
-            ),
-          ]),
-          el(
-            'div',
-            {
-              backgroundColor: '#0f172a',
-              color: '#ffffff',
-              padding: '8px 14px',
-              borderRadius: 8,
-              fontSize: 13,
-              fontWeight: 700,
-            },
-            menu.weekId
-          ),
-        ]
-      ),
-      el(
-        'div',
-        {
-          display: 'flex',
-          flexDirection: 'row',
-          gap: 10,
-          flex: 1,
-        },
-        menu.days.map(renderDayColumn)
-      ),
-      el(
-        'div',
-        {
-          display: 'flex',
-          justifyContent: 'space-between',
-          fontSize: 12,
-          color: '#64748b',
-          marginTop: 12,
-        },
-        [
-          'Desjejum: exclusivo para beneficiários da Residência Universitária / Auxílio Moradia.',
-          'Fonte: Portal UFC (sujeito a alterações)',
-        ]
-      ),
+      el('div', { display: 'flex', flexDirection: 'column', backgroundColor: '#0f172a', borderRadius: 20, padding: 24 }, [
+        el('div', { display: 'flex', fontSize: 36, fontWeight: 700, color: '#ffffff' }, 'VISÃO GERAL DA SEMANA'),
+        el('div', { display: 'flex', fontSize: 26, fontWeight: 700, color: '#e2e8f0', marginTop: 10 }, period),
+        el('div', { display: 'flex', fontSize: 18, color: '#94a3b8', marginTop: 6 }, 'RU UFC Fortaleza • Pici • Benfica • Porangabuçu • Labomar'),
+      ]),
+      ...menu.days.map(renderDay),
+      el('div', { display: 'flex', justifyContent: 'space-between', fontSize: 16, color: '#64748b', marginTop: 16 }, [
+        el('div', { display: 'flex' }, '[L] contém lactose • [G] contém glúten'),
+        el('div', { display: 'flex' }, 'Fonte: Portal UFC (sujeito a alterações)'),
+      ]),
     ]
   );
 
+  // Height is omitted so it follows the content
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const svg = await satori(vdom as any, {
-    width,
-    height,
+    width: WIDTH,
     fonts: [
       { name: 'DejaVu Sans', data: regularFont, weight: 400, style: 'normal' },
       { name: 'DejaVu Sans', data: boldFont, weight: 700, style: 'normal' },
     ],
   });
 
-  const resvg = new Resvg(svg, {
-    // 3x the layout size (4500x2940) keeps small text sharp when zoomed
-    fitTo: { mode: 'width', value: width * 3 },
-  });
-  return resvg.render().asPng();
+  const height = Number(/height="([\d.]+)"/.exec(svg)?.[1] ?? WIDTH);
+  const scale = Math.min(2, MAX_SIDE / Math.max(WIDTH, height));
+  return new Resvg(svg, { fitTo: { mode: 'width', value: Math.floor(WIDTH * scale) } })
+    .render()
+    .asPng();
 }

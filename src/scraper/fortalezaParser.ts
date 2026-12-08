@@ -1,5 +1,6 @@
 import * as cheerio from 'cheerio';
 import type { AnyNode } from 'domhandler';
+import { fixTypos } from './typoFixes.js';
 import type { DayMenu, DesjejumInfo, MealItems, Weekday } from '../types/menu.js';
 
 const INTERIOR_CAMPUSES = ['quixada', 'sobral', 'crateus', 'russas', 'itapaje'];
@@ -42,7 +43,8 @@ function extractItemsFromCell($: cheerio.CheerioAPI, cell: cheerio.Cheerio<AnyNo
       const hasLactose = seg$('span.lactose').length > 0;
       const hasGluten = seg$('span.gluten').length > 0;
       const tags = `${hasLactose ? '[L]' : ''}${hasGluten ? '[G]' : ''}`;
-      items.push(tags ? `${line} ${tags}` : line);
+      const name = fixTypos(line);
+      items.push(tags ? `${name} ${tags}` : name);
     }
   }
 
