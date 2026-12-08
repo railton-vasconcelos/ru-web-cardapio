@@ -221,3 +221,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Dependências e dados de execução (deploy usa o data/ do servidor)
+node_modules/
+data/

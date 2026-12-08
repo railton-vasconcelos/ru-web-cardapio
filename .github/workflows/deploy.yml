@@ -1,0 +1,45 @@
+name: Deploy RU Web Cardápio
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-ru-cardapio
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # Runner self-hosted instalado no próprio atlas-dev (rede interna)
+    runs-on: [self-hosted, atlas-dev, ru]
+    timeout-minutes: 20
+    env:
+      DEPLOY_DIR: /opt/ru-web-cardapio
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Sync código para o servidor (preserva .env e data/)
+        run: |
+          rsync -a --delete \
+            --exclude '.git/' \
+            --exclude '.github/' \
+            --exclude '.env' \
+            --exclude 'data/' \
+            --exclude 'node_modules/' \
+            "$GITHUB_WORKSPACE/" "$DEPLOY_DIR/"
+
+      - name: Build e subir container
+        run: |
+          cd "$DEPLOY_DIR"
+          docker compose up -d --build --remove-orphans
+          docker compose ps
+
+      - name: Verificar container
+        run: |
+          sleep 5
+          state=$(docker inspect -f '{{.State.Status}}' ru-ufc-cardapio)
+          echo "Estado: $state"
+          test "$state" = "running"
+          docker logs --tail 30 ru-ufc-cardapio
