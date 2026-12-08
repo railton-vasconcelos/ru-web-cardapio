@@ -3,13 +3,23 @@ import path from 'node:path';
 import writeFileAtomic from 'write-file-atomic';
 import { WeeklyMenuSchema, type WeeklyMenu } from '../types/menu.js';
 
+/** What still has to be sent on `date` because the portal had not published it yet. */
+export interface PendingDispatch {
+  date: string;
+  daily: boolean;
+  weeklyCard: boolean;
+}
+
 export class MenuStore {
   private readonly latestPath: string;
   private readonly weeksDir: string;
 
+  private readonly pendingPath: string;
+
   constructor(private readonly dataDir: string) {
     this.latestPath = path.join(dataDir, 'latest.json');
     this.weeksDir = path.join(dataDir, 'weeks');
+    this.pendingPath = path.join(dataDir, 'pending-dispatch.json');
   }
 
   private async ensureDirs(): Promise<void> {
@@ -37,6 +47,20 @@ export class MenuStore {
       }
       throw error;
     }
+  }
+
+  async loadPendingDispatch(): Promise<PendingDispatch | null> {
+    try {
+      return JSON.parse(await fs.readFile(this.pendingPath, 'utf8')) as PendingDispatch | null;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
+      throw error;
+    }
+  }
+
+  async savePendingDispatch(pending: PendingDispatch | null): Promise<void> {
+    await this.ensureDirs();
+    await writeFileAtomic(this.pendingPath, JSON.stringify(pending), { encoding: 'utf8' });
   }
 
   async markLatestAsStale(): Promise<WeeklyMenu | null> {

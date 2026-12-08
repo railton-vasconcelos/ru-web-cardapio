@@ -296,7 +296,8 @@ export async function renderWeeklyCardPng(
   });
 
   const resvg = new Resvg(svg, {
-    fitTo: { mode: 'width', value: width },
+    // 3x the layout size (4500x2940) keeps small text sharp when zoomed
+    fitTo: { mode: 'width', value: width * 3 },
   });
   return resvg.render().asPng();
 }

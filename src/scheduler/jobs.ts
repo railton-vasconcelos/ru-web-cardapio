@@ -16,6 +16,9 @@ function detectMenuChanges(previous: WeeklyMenu, next: WeeklyMenu): string[] {
     const prevDay = previous.days.find((d) => d.date === nextDay.date);
     if (!prevDay) continue;
 
+    // A late publication is delivered by the dispatch/retry jobs, not as an erratum.
+    if (prevDay.status === 'sem_funcionamento' && nextDay.status === 'disponivel') continue;
+
     if (prevDay.status !== nextDay.status) {
       changes.push(`• *${nextDay.weekday} (${nextDay.date}):* status alterado para _${nextDay.status}_`);
       continue;
@@ -41,7 +44,8 @@ export async function syncWeeklyMenuJob(
   env: EnvConfig,
   store: MenuStore,
   dispatcher: EvolutionDispatcher,
-  now = new Date()
+  now = new Date(),
+  { quiet = false }: { quiet?: boolean } = {}
 ): Promise<WeeklyMenu | null> {
   const { isoDate } = getLocalDateParts(now, env.TZ);
   const weekId = getIsoWeekId(isoDate);
@@ -73,7 +77,7 @@ export async function syncWeeklyMenuJob(
     await store.saveWeeklyMenu(weeklyMenu);
     console.log(`✅ [Sync] Semana ${weekId} salva com ${days.length} dias.`);
 
-    if (previousMenu && env.WHATSAPP_CHANNEL_JID) {
+    if (!quiet && previousMenu && env.WHATSAPP_CHANNEL_JID) {
       const changes = detectMenuChanges(previousMenu, weeklyMenu);
       if (changes.length > 0) {
         const errata = [
@@ -92,6 +96,8 @@ export async function syncWeeklyMenuJob(
     console.error(`❌ [Sync] Falha ao sincronizar cardápio: ${errMsg}`);
 
     await store.markLatestAsStale().catch(() => null);
+    if (quiet) return null; // retries must not alert the admin every 20 minutes
+
     await dispatcher
       .sendAdminAlert(
         `Falha na sincronização das 05:50 (${isoDate}).\nErro: ${errMsg}\nO sistema manterá o cache local se disponível.`
@@ -102,6 +108,40 @@ export async function syncWeeklyMenuJob(
   }
 }
 
+function resolveTargetJid(env: EnvConfig): string {
+  if (!env.WHATSAPP_CHANNEL_JID && !env.DRY_RUN) {
+    throw new Error('WHATSAPP_CHANNEL_JID is required when DRY_RUN is false.');
+  }
+  return env.WHATSAPP_CHANNEL_JID ?? 'DRY_RUN@newsletter';
+}
+
+async function sendWeeklyCard(
+  dispatcher: EvolutionDispatcher,
+  targetJid: string,
+  menu: WeeklyMenu
+): Promise<boolean> {
+  try {
+    const pngBuffer = await renderWeeklyCardPng(menu);
+    await dispatcher.sendImageAsDocument(
+      targetJid,
+      pngBuffer,
+      `📅 *Visão Geral da Semana (${menu.weekId}) — RU UFC Fortaleza*`
+    );
+    console.log(`🖼️ [Dispatch] Card semanal (${menu.weekId}) enviado.`);
+    return true;
+  } catch (imgErr) {
+    const errMsg = imgErr instanceof Error ? imgErr.message : String(imgErr);
+    console.error(`❌ [Dispatch] Erro ao gerar/enviar card semanal: ${errMsg}`);
+    await dispatcher.sendAdminAlert(`Erro ao enviar card semanal: ${errMsg}`).catch(() => null);
+    return false;
+  }
+}
+
+function dailyMessage(menu: WeeklyMenu, isoDate: string): string {
+  const idx = menu.days.findIndex((d) => d.date === isoDate);
+  return formatDailyWhatsAppMessage(menu.days[idx], menu.days[idx + 1], Boolean(menu.stale));
+}
+
 export async function dispatchDailyJob(
   env: EnvConfig,
   store: MenuStore,
@@ -109,51 +149,75 @@ export async function dispatchDailyJob(
   now = new Date()
 ): Promise<void> {
   const { isoDate, dayOfWeek } = getLocalDateParts(now, env.TZ);
-  const channelJid = env.WHATSAPP_CHANNEL_JID;
-
-  if (!channelJid && !env.DRY_RUN) {
-    throw new Error('WHATSAPP_CHANNEL_JID is required when DRY_RUN is false.');
-  }
-
-  const targetJid = channelJid ?? 'DRY_RUN@newsletter';
+  const isMonday = dayOfWeek === 1;
+  const targetJid = resolveTargetJid(env);
   const menu = await store.loadLatestMenu();
+  const today = menu?.days.find((d) => d.date === isoDate);
 
-  if (!menu) {
-    const msg = `Nenhum cardápio encontrado em cache para o disparo de ${isoDate}.`;
-    console.error(`❌ [Dispatch] ${msg}`);
-    await dispatcher.sendAdminAlert(msg).catch(() => null);
-    return;
-  }
-
-  const todayIdx = menu.days.findIndex((d) => d.date === isoDate);
-  if (todayIdx === -1) {
-    const msg = `Data ${isoDate} não encontrada no cardápio em cache (${menu.weekId}).`;
+  if (!menu || !today) {
+    const msg = `Cardápio de ${isoDate} não encontrado em cache. Nova tentativa a cada 20 minutos.`;
     console.warn(`⚠️ [Dispatch] ${msg}`);
+    await store.savePendingDispatch({ date: isoDate, daily: true, weeklyCard: isMonday });
     await dispatcher.sendAdminAlert(msg).catch(() => null);
     return;
   }
 
-  const today = menu.days[todayIdx];
-  const tomorrow = menu.days[todayIdx + 1];
-  const message = formatDailyWhatsAppMessage(today, tomorrow, Boolean(menu.stale));
-
-  // On Mondays (dayOfWeek === 1), also send the weekly overview PNG card
-  if (dayOfWeek === 1) {
-    try {
-      const pngBuffer = await renderWeeklyCardPng(menu);
-      await dispatcher.sendImage(
-        targetJid,
-        pngBuffer,
-        `📅 *Visão Geral da Semana (${menu.weekId}) — RU UFC Fortaleza*`
-      );
-      console.log(`🖼️ [Dispatch] Card semanal (${menu.weekId}) enviado.`);
-    } catch (imgErr) {
-      const errMsg = imgErr instanceof Error ? imgErr.message : String(imgErr);
-      console.error(`❌ [Dispatch] Erro ao gerar/enviar card semanal: ${errMsg}`);
-      await dispatcher.sendAdminAlert(`Erro ao enviar card semanal: ${errMsg}`).catch(() => null);
-    }
+  if (today.status === 'sem_funcionamento') {
+    // Saved before sending, so a failed notice does not cancel the retries.
+    await store.savePendingDispatch({ date: isoDate, daily: true, weeklyCard: isMonday });
+    await dispatcher.sendText(
+      targetJid,
+      `${dailyMessage(menu, isoDate)}\n\n🔄 _Enviaremos assim que o cardápio for publicado._`
+    );
+    console.log(`⏳ [Dispatch] Cardápio de ${isoDate} indisponível; aguardando publicação.`);
+    return;
   }
 
-  await dispatcher.sendText(targetJid, message);
+  const cardSent = isMonday ? await sendWeeklyCard(dispatcher, targetJid, menu) : true;
+  await dispatcher.sendText(targetJid, dailyMessage(menu, isoDate));
+  await store.savePendingDispatch(
+    cardSent ? null : { date: isoDate, daily: false, weeklyCard: true }
+  );
   console.log(`✅ [Dispatch] Cardápio de ${isoDate} enviado para ${targetJid}.`);
+}
+
+/** Local hour from which a Monday card is sent even if Monday itself stays closed (holiday). */
+const LAST_RETRY_HOUR = 20;
+
+export async function retryPendingDispatchJob(
+  env: EnvConfig,
+  store: MenuStore,
+  dispatcher: EvolutionDispatcher,
+  now = new Date()
+): Promise<void> {
+  const { isoDate } = getLocalDateParts(now, env.TZ);
+  const pending = await store.loadPendingDispatch();
+  if (!pending || pending.date !== isoDate) return;
+
+  const menu = await syncWeeklyMenuJob(env, store, dispatcher, now, { quiet: true });
+  const today = menu?.days.find((d) => d.date === isoDate);
+  if (!menu || !today) return;
+
+  const targetJid = resolveTargetJid(env);
+  const published = today.status === 'disponivel';
+  const hour = Number(
+    new Intl.DateTimeFormat('en-GB', { timeZone: env.TZ, hour: '2-digit', hourCycle: 'h23' }).format(now)
+  );
+  const holidayFallback =
+    hour >= LAST_RETRY_HOUR && menu.days.some((d) => d.status === 'disponivel');
+
+  const next = { ...pending };
+
+  if (next.weeklyCard && (published || holidayFallback)) {
+    next.weeklyCard = !(await sendWeeklyCard(dispatcher, targetJid, menu));
+    await store.savePendingDispatch(next);
+  }
+
+  if (next.daily && published) {
+    await dispatcher.sendText(targetJid, dailyMessage(menu, isoDate));
+    next.daily = false;
+    console.log(`✅ [Retry] Cardápio de ${isoDate} publicado e enviado.`);
+  }
+
+  await store.savePendingDispatch(next.daily || next.weeklyCard ? next : null);
 }

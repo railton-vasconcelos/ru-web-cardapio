@@ -43,10 +43,11 @@ export class EvolutionDispatcher {
     }
   }
 
-  async sendImage(remoteJid: string, imageBuffer: Buffer, caption: string): Promise<void> {
+  /** Sent as a document so WhatsApp does not recompress the PNG. */
+  async sendImageAsDocument(remoteJid: string, imageBuffer: Buffer, caption: string): Promise<void> {
     if (this.env.DRY_RUN) {
       console.log(
-        `[DRY_RUN] sendImage -> ${remoteJid} (${imageBuffer.byteLength} bytes)\nCaption: ${caption}\n`
+        `[DRY_RUN] sendImageAsDocument -> ${remoteJid} (${imageBuffer.byteLength} bytes)\nCaption: ${caption}\n`
       );
       return;
     }
@@ -62,7 +63,7 @@ export class EvolutionDispatcher {
       },
       body: JSON.stringify({
         number: remoteJid,
-        mediatype: 'image',
+        mediatype: 'document',
         mimetype: 'image/png',
         media: imageBuffer.toString('base64'),
         caption,
