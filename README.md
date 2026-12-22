@@ -1,45 +1,55 @@
-# RU Web Cardápio
+# RU Web Cardápio — Facilita (`/ru`)
 
-Automação autônoma do cardápio do **Restaurante Universitário da UFC (Fortaleza)** com scraping, geração de card semanal em PNG (alta resolução) e disparo via **Evolution API**.
+Bot autônomo do WhatsApp + API JSON + Web/PWA oficial do **Cardápio do RU da UFC (Fortaleza)** em [`facilita.dev/ru`](https://facilita.dev/ru).
 
-## Stack
+## Arquitetura
 
-- **Runtime:** Node.js · TypeScript (ESM)
-- **Scraping & Validação:** `cheerio` · `zod`
-- **Renderização de Card:** `satori` · `@resvg/resvg-js`
-- **Agendamento & Persistência:** `croner` · `write-file-atomic`
-- **Testes & Infra:** `vitest` · Docker / Docker Compose · GitHub Actions
+- **Backend Bot + API (`src/`):** Node.js · TypeScript (ESM) · `cheerio` · `zod` · `satori` · `@resvg/resvg-js` · `croner` · `node:http`. Roda no HAIKU via Docker Compose e expõe `https://ru-api.facilita.dev`.
+- **Frontend Web/PWA (`web/`):** Vite · React 18 · TypeScript · `lucide-react` · `vite-plugin-pwa` · Design System **02. Instrumento** (Dark Mode default + Light Mode fosco). Publicado na Cloudflare Workers Static Assets (`facilita-ru`) em `https://facilita.dev/ru`.
 
-## Estrutura
+### Endpoints da API (`ru-api.facilita.dev`)
 
-```text
-src/
-├── config/      # Leitura e validação de ambiente
-├── scraper/     # Coleta do cardápio oficial da UFC
-├── formatter/   # Normalização e montagem das mensagens
-├── renderer/    # Geração do card semanal em PNG (Satori + Resvg)
-├── dispatcher/  # Envio via Evolution API
-├── scheduler/   # Execução periódica (croner)
-├── storage/     # Persistência atômica local
-└── types/       # Contratos TypeScript
-```
+- `GET /health` — status do serviço, regime atual e última sincronização.
+- `GET /api/menu/week` — cardápio semanal completo, regime de funcionamento (`normal`, `closed_recess`, `vacation_special`) e link do grupo do WhatsApp resolvido automaticamente via Evolution API.
+- `GET /api/menu/today` — cardápio do dia atual e spoiler do dia seguinte.
+- `POST /api/menu/refresh` — sincronização sob demanda com cooldown (2 min) e bloqueio automático em recesso.
 
-## Como Executar
+## Como Executar Localmente
+
+### Backend (Bot + API)
 
 ```bash
-cp .env.example .env   # preencha as variáveis e mantenha DRY_RUN=true para testar
+cp .env.example .env   # mantenha DRY_RUN=true para testar localmente
 npm ci
-npm run typecheck
-npm test
-
-# Execução pontual
-npm run sync:once
-npm run dispatch:once
-
-# Build e produção
-npm run build
-npm start
+npm run sync:once      # baixa o cardápio da semana em ./data/latest.json
+npm run dev            # sobe crons + API HTTP em http://127.0.0.1:3000
 ```
+
+### Frontend Web/PWA (`web/`)
+
+```bash
+cd web
+cp .env.example .env   # em dev, deixe VITE_API_URL vazio para usar o proxy do Vite
+npm ci
+npm run dev            # abre em http://localhost:5173
+```
+
+### Validação e Deploy
+
+```bash
+# Backend
+npm run typecheck && npm test && npm run build
+
+# Frontend Web/PWA
+npm run web:typecheck && npm run web:test && npm run web:build
+
+# Deploy Cloudflare (facilita.dev/ru)
+npm run web:deploy:cf
+```
+
+## Fonte Oficial
+
+- [Restaurante Universitário — UFC Fortaleza](https://ufc2012.ufc.br/restaurante/cardapio/1-restaurante-universitario-de-fortaleza)
 
 ## Licença
 

@@ -8,5 +8,8 @@ services:
     environment:
       - DATA_DIR=/app/data
       - TZ=America/Fortaleza
+      - PORT=3000
+    ports:
+      - "127.0.0.1:${PORT:-3000}:3000"
     volumes:
       - ./data:/app/data

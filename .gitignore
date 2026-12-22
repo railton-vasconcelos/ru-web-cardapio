@@ -225,3 +225,4 @@ __marimo__/
 # Dependências e dados de execução (deploy usa o data/ do servidor)
 node_modules/
 data/
+.cloudflare/

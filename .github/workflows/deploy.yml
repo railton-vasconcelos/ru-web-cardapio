@@ -28,6 +28,8 @@ jobs:
             --exclude '.env' \
             --exclude 'data/' \
             --exclude 'node_modules/' \
+            --exclude 'web/node_modules/' \
+            --exclude 'web/dist/' \
             "$GITHUB_WORKSPACE/" "$DEPLOY_DIR/"
 
       - name: Build e subir container
