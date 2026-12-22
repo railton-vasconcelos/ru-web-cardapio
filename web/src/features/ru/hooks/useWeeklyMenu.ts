@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { fetchWeeklyMenu, readCachedMenu, triggerMenuRefresh } from '../api';
+import { buildPreviewMenuResponse, getPreviewModeFromUrl } from '../lib/previewData';
 import { getDefaultWeekday } from '../lib/ruSchedule';
 import type { RuWeekApiResponse, Weekday } from '../types';
 
@@ -18,14 +19,15 @@ export interface WeeklyMenuState {
 }
 
 export function useWeeklyMenu(): WeeklyMenuState {
-  const initialCache = readCachedMenu();
-  const [data, setData] = useState<RuWeekApiResponse | null>(initialCache?.data ?? null);
-  const [selectedDay, setSelectedDay] = useState<Weekday>(() =>
-    initialCache?.data?.menu
-      ? getDefaultWeekday(initialCache.data.menu.days, initialCache.data.today.isoDate)
-      : 'segunda'
-  );
-  const [loading, setLoading] = useState<boolean>(!initialCache);
+  const previewMode = getPreviewModeFromUrl();
+  const previewData = previewMode ? buildPreviewMenuResponse(previewMode) : null;
+  const initialCache = previewData ? null : readCachedMenu();
+  const [data, setData] = useState<RuWeekApiResponse | null>(previewData ?? initialCache?.data ?? null);
+  const [selectedDay, setSelectedDay] = useState<Weekday>(() => {
+    const seed = previewData ?? initialCache?.data;
+    return seed?.menu ? getDefaultWeekday(seed.menu.days, seed.today.isoDate) : 'segunda';
+  });
+  const [loading, setLoading] = useState<boolean>(!previewData && !initialCache);
   const [refreshing, setRefreshing] = useState<boolean>(false);
   const [fromCache, setFromCache] = useState<boolean>(Boolean(initialCache));
   const [cachedAt, setCachedAt] = useState<string | null>(initialCache?.cachedAt ?? null);
@@ -47,6 +49,7 @@ export function useWeeklyMenu(): WeeklyMenuState {
   }, []);
 
   useEffect(() => {
+    if (previewMode) return;
     let active = true;
     fetchWeeklyMenu().then((result) => {
       if (!active) return;
