@@ -1,9 +1,9 @@
 /* ============================================================================
-   Cardápio do RU (/ru) — Direção 02. Instrumento
-   CSS puro com var(--...), Dark Mode First + Light Mode fosco anti-glare
+   Cardápio do RU (/ru) — Layout Editorial Fotográfico · Direção 02. Instrumento
+   Dark Mode First (#0F1115) + Light Mode fosco (#D2D7DE)
    ============================================================================ */
 
-.ru-shell {
+.ru-page {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -11,28 +11,28 @@
   color: var(--text);
 }
 
-/* ── Topbar ──────────────────────────────────────────────────────────────── */
+/* ── Navegação superior ──────────────────────────────────────────────────── */
 
-.ru-topbar {
+.ru-nav {
   position: sticky;
   top: 0;
   z-index: 20;
   background: var(--glass);
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
 }
 
-.ru-topbar-inner {
-  max-width: 980px;
+.ru-nav-inner {
+  max-width: 1040px;
   margin: 0 auto;
-  padding: 10px 20px;
+  padding: 10px 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
 
-.ru-hub-link {
+.ru-back {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -44,31 +44,31 @@
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.ru-hub-link:hover {
+.ru-back:hover {
   background: var(--surface-muted);
   color: var(--text);
 }
 
-.ru-topbar-actions {
+.ru-nav-right {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.ru-status-pill {
+.ru-offline-tag {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 5px 10px;
   border-radius: var(--radius-pill);
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 600;
-  border: 1px solid var(--warn-border);
   background: var(--warn-soft);
+  border: 1px solid var(--warn-border);
   color: var(--warn);
 }
 
-.ru-refresh-btn {
+.ru-icon-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -79,19 +79,19 @@
   border-radius: var(--radius-btn);
   background: var(--surface-muted);
   color: var(--text);
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
-.ru-refresh-btn:hover:not(:disabled) {
+.ru-icon-btn:hover:not(:disabled) {
   background: var(--surface-elevated);
   border-color: var(--border-strong);
 }
 
-.ru-refresh-btn:disabled {
-  opacity: 0.6;
+.ru-icon-btn:disabled {
+  opacity: 0.55;
   cursor: not-allowed;
 }
 
@@ -105,149 +105,207 @@
   }
 }
 
-/* ── Main container ──────────────────────────────────────────────────────── */
+/* ── Container principal ─────────────────────────────────────────────────── */
 
-.ru-main {
+.ru-container {
   flex: 1;
   width: 100%;
-  max-width: 980px;
+  max-width: 1040px;
   margin: 0 auto;
-  padding: 24px 20px 44px;
+  padding: 32px 24px 52px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 32px;
 }
 
-/* ── Hero ────────────────────────────────────────────────────────────────── */
+/* ── Hero editorial assimétrico ──────────────────────────────────────────── */
 
 .ru-hero {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  align-items: center;
+  gap: 32px;
 }
 
-.ru-hero-top {
+.ru-hero-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ru-hero-kicker {
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.ru-hero-copy h1 {
+  font-size: clamp(1.9rem, 3.6vw, 2.65rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--text);
+  max-width: 18ch;
+}
+
+.ru-hero-sub {
+  font-size: 0.96rem;
+  line-height: 1.58;
+  color: var(--text-secondary);
+  max-width: 48ch;
+}
+
+.ru-hero-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  gap: 14px;
+  margin-top: 4px;
+}
+
+/* Botão único do WhatsApp — presença forte e limpa */
+.ru-wa-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 46px;
+  padding: 0 20px;
+  border-radius: var(--radius-btn);
+  background: var(--wa);
+  color: var(--wa-contrast);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: var(--shadow-sm);
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.ru-wa-btn:hover {
+  background: var(--wa-hover);
+  transform: translateY(-1px);
+}
+
+.ru-source-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 4px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.ru-source-link:hover {
+  color: var(--text);
+  border-bottom-color: var(--border-strong);
+}
+
+/* Moldura fotográfica do Hero */
+.ru-hero-media {
+  margin: 0;
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  aspect-ratio: 16 / 10;
+  box-shadow: var(--shadow-md);
+}
+
+.ru-hero-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ru-hero-caption {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  display: inline-flex;
+  align-items: center;
   gap: 8px;
-}
-
-.ru-eyebrow {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--accent);
-}
-
-.ru-week-badge {
+  width: fit-content;
+  max-width: calc(100% - 24px);
+  padding: 7px 12px;
+  border-radius: var(--radius-md);
+  background: rgba(15, 17, 21, 0.82);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #ecedf0;
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   font-size: 0.74rem;
   font-weight: 500;
-  padding: 3px 10px;
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  color: var(--text-secondary);
 }
 
-.ru-hero h1 {
-  font-size: clamp(1.55rem, 3vw, 2rem);
-  font-weight: 700;
-  line-height: 1.15;
+.ru-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
 }
 
-.ru-campus-line {
-  font-size: 0.9rem;
-  color: var(--text-secondary);
-  line-height: 1.45;
-  max-width: 70ch;
+.ru-status-dot.is-ok {
+  background: #4cd4a0;
 }
 
-/* ── Toast / feedback ────────────────────────────────────────────────────── */
+.ru-status-dot.is-warn {
+  background: #f2c14e;
+}
 
-.ru-toast {
-  padding: 10px 14px;
+/* ── Feedback / Toast ────────────────────────────────────────────────────── */
+
+.ru-feedback {
+  padding: 11px 16px;
   border-radius: var(--radius-md);
   background: var(--accent-soft);
   border: 1px solid var(--accent-border);
   color: var(--text);
-  font-size: 0.85rem;
+  font-size: 0.86rem;
   font-weight: 500;
 }
 
-/* ── Banner Recesso / Férias ─────────────────────────────────────────────── */
+/* ── Faixa de férias ─────────────────────────────────────────────────────── */
 
-.ru-period-banner {
-  border-radius: var(--radius-lg);
-  padding: 16px 18px;
+.ru-vacation-strip {
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--warn-border);
-  border-left: 3px solid var(--warn);
   background: var(--warn-soft);
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-.ru-period-banner.is-recess {
-  flex-direction: row;
-  align-items: flex-start;
-  gap: 14px;
-}
-
-.ru-period-top {
+.ru-vacation-row {
   display: flex;
-  align-items: flex-start;
-  gap: 14px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
 }
 
-.ru-period-icon {
-  color: var(--warn);
-  flex-shrink: 0;
-  padding-top: 2px;
-}
-
-.ru-period-content {
-  flex: 1;
-  min-width: 0;
+.ru-vacation-summary {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
 }
 
-.ru-period-heading {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.ru-period-badge {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--warn);
-}
-
-.ru-period-banner h2 {
-  font-size: 1.02rem;
-  font-weight: 700;
+.ru-vacation-summary strong {
   color: var(--text);
 }
 
-.ru-period-desc {
-  font-size: 0.875rem;
-  color: var(--text-secondary);
-  line-height: 1.5;
-  max-width: 68ch;
-}
-
-.ru-period-toggle {
+.ru-text-toggle {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -257,158 +315,224 @@
   border: 1px solid var(--warn-border);
   background: var(--surface);
   color: var(--text);
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
-  flex-shrink: 0;
 }
 
-.ru-period-toggle:hover {
-  background: var(--surface-elevated);
-}
-
-.ru-period-rules {
+.ru-vacation-list {
   margin: 0;
-  padding: 12px 0 0 20px;
+  padding: 10px 0 0 18px;
   border-top: 1px solid var(--warn-border);
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
   font-size: 0.84rem;
+  color: var(--text-secondary);
   line-height: 1.5;
+}
+
+/* ── Board de Recesso (21/12 a 03/01) com fotos reais ────────────────────── */
+
+.ru-recess-board {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.ru-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ru-section-head h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.ru-section-meta {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.ru-recess-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.ru-preview-card {
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+}
+
+.ru-preview-photo {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--surface-muted);
+}
+
+.ru-preview-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ru-preview-time {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  padding: 4px 9px;
+  border-radius: var(--radius-sm);
+  background: rgba(15, 17, 21, 0.82);
+  backdrop-filter: blur(6px);
+  color: #ecedf0;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.ru-preview-body {
+  padding: 16px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ru-preview-body h3 {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.ru-preview-body p {
+  font-size: 0.86rem;
+  line-height: 1.52;
   color: var(--text-secondary);
 }
 
-/* ── Navegação Semanal (Tabs Seg–Sex) ────────────────────────────────────── */
+/* ── Navegação Semanal (Tab Bar editorial contínua) ──────────────────────── */
 
-.ru-weekday-nav {
-  background: var(--surface-muted);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 6px;
+.ru-week-section {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
 }
 
-.ru-weekday-list {
+.ru-days-bar {
+  border-bottom: 1px solid var(--border);
+}
+
+.ru-days-track {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 6px;
+  gap: 4px;
 }
 
-.ru-weekday-tab {
+.ru-day-tab {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 3px;
   min-height: 54px;
-  padding: 8px 6px;
-  border-radius: var(--radius-btn);
-  border: 1px solid transparent;
+  padding: 10px 6px 12px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
   background: transparent;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition: color 0.15s ease, border-color 0.15s ease;
 }
 
-.ru-weekday-tab:hover {
-  background: var(--surface);
-  border-color: var(--border);
+.ru-day-tab:hover {
   color: var(--text);
 }
 
-.ru-weekday-tab.is-active {
-  background: var(--surface-elevated);
-  border-color: var(--accent-border);
+.ru-day-tab.is-active {
   color: var(--text);
-  box-shadow: var(--shadow-sm);
+  border-bottom-color: var(--accent);
 }
 
-.ru-weekday-tab.is-today:not(.is-active) {
-  border-color: var(--border-strong);
-}
-
-.ru-weekday-tab.is-closed .ru-weekday-date {
-  opacity: 0.65;
-}
-
-.ru-weekday-top {
+.ru-day-tab-name {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-}
-
-.ru-weekday-name {
-  font-size: 0.875rem;
+  gap: 6px;
+  font-size: 0.92rem;
   font-weight: 700;
 }
 
-.ru-today-pill {
-  font-family: var(--font-mono);
-  font-size: 0.64rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  padding: 1px 6px;
-  border-radius: var(--radius-pill);
+.ru-day-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
   background: var(--accent);
-  color: var(--accent-contrast);
 }
 
-.ru-weekday-date {
+.ru-day-tab-date {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  font-size: 0.74rem;
-  color: var(--text-muted);
+  font-size: 0.76rem;
 }
 
-.ru-weekday-tab.is-active .ru-weekday-date {
+.ru-day-tab.is-active .ru-day-tab-date {
   color: var(--accent);
   font-weight: 600;
 }
 
-/* ── Painel do dia ───────────────────────────────────────────────────────── */
+/* ── Cabeçalho do dia selecionado ────────────────────────────────────────── */
 
-.ru-day-panel {
+.ru-day-stage {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
 }
 
-.ru-day-header {
+.ru-day-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
 }
 
-.ru-day-title-group {
+.ru-day-heading {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: baseline;
   gap: 10px;
 }
 
-.ru-day-header h2 {
-  font-size: 1.2rem;
+.ru-day-heading h2 {
+  font-size: 1.35rem;
   font-weight: 700;
 }
 
-.ru-day-date-inline {
+.ru-day-date {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  font-weight: 500;
-  font-size: 1rem;
+  font-size: 0.92rem;
   color: var(--text-muted);
 }
 
-.ru-stale-tag {
-  font-size: 0.74rem;
+.ru-stale-note {
+  font-size: 0.76rem;
   font-weight: 600;
-  padding: 3px 9px;
-  border-radius: var(--radius-pill);
-  background: var(--warn-soft);
-  border: 1px solid var(--warn-border);
   color: var(--warn);
 }
 
@@ -422,239 +546,252 @@
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text-secondary);
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .ru-copy-btn:hover {
   background: var(--surface-elevated);
-  border-color: var(--border-strong);
   color: var(--text);
 }
 
-/* ── Grid de Refeições ───────────────────────────────────────────────────── */
+/* ── Cards Fotográficos de Refeição ──────────────────────────────────────── */
 
 .ru-meals-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: 20px;
 }
 
-.ru-meal-card,
-.ru-desjejum-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
+.ru-meal {
   border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+}
+
+.ru-meal-cover {
+  position: relative;
+  aspect-ratio: 16 / 8;
+  overflow: hidden;
+  background: var(--surface-muted);
+}
+
+.ru-meal-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ru-meal-cover-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(12, 14, 18, 0.88) 0%,
+    rgba(12, 14, 18, 0.35) 55%,
+    rgba(12, 14, 18, 0.05) 100%
+  );
+}
+
+.ru-meal-cover-meta {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 14px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  color: #ecedf0;
+}
+
+.ru-meal-cover-meta h3 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #ecedf0;
+  line-height: 1.15;
+}
+
+.ru-meal-cover-campus {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.78rem;
+  color: rgba(236, 237, 240, 0.78);
+}
+
+.ru-meal-hours {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: var(--radius-sm);
+  background: rgba(15, 17, 21, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #ecedf0;
+  white-space: nowrap;
+}
+
+.ru-meal-content {
   padding: 20px;
   display: flex;
   flex-direction: column;
   gap: 16px;
-  box-shadow: var(--shadow-sm);
 }
 
-.ru-meal-header {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--border);
-}
-
-.ru-meal-art {
-  flex-shrink: 0;
-  display: block;
-}
-
-.ru-meal-heading {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.ru-meal-title-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.ru-meal-title-row h2 {
-  font-size: 1.12rem;
-  font-weight: 700;
-}
-
-.ru-meal-time {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-size: 0.74rem;
-  font-weight: 600;
-  padding: 2px 8px;
-  border-radius: var(--radius-sm);
-  background: var(--surface-muted);
-  border: 1px solid var(--border);
-  color: var(--text-secondary);
-}
-
-.ru-meal-sub {
-  font-size: 0.8rem;
-  color: var(--text-muted);
-}
-
-.ru-meal-body {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.ru-dish-highlight {
-  padding: 12px 14px;
-  border-radius: var(--radius-md);
-  background: var(--surface-subtle);
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--accent);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.ru-dish-kicker {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--accent);
-}
-
-.ru-dish-main-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+.ru-main-course {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 0.98rem;
+}
+
+.ru-course-label {
+  font-size: 0.78rem;
   font-weight: 600;
-  line-height: 1.4;
+  color: var(--accent);
+}
+
+.ru-course-title {
+  font-size: 1.12rem;
+  font-weight: 600;
+  line-height: 1.38;
   color: var(--text);
 }
 
-.ru-dish-veg {
+.ru-veg-course {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 10px 14px;
-  border-radius: var(--radius-md);
-  background: var(--ok-soft);
-  border: 1px solid var(--ok-border);
+  gap: 3px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
 }
 
-.ru-veg-badge {
+.ru-veg-label {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.78rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: var(--ok);
 }
 
-.ru-dish-veg-text {
-  font-size: 0.9rem;
+.ru-veg-value {
+  font-size: 0.94rem;
   font-weight: 500;
   line-height: 1.45;
   color: var(--text);
 }
 
-.ru-meal-grid {
+/* Tabela editorial limpa com hairlines */
+.ru-menu-table {
   margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.ru-desjejum-grid {
-  margin: 0;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px 20px;
-}
-
-.ru-meal-row {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding-top: 8px;
+  padding-top: 4px;
   border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
 }
 
-.ru-meal-row:first-child {
-  padding-top: 2px;
-  border-top: none;
+.ru-menu-line {
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr);
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+  align-items: baseline;
 }
 
-.ru-desjejum-grid .ru-meal-row {
-  padding-top: 0;
-  border-top: none;
+.ru-menu-line:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
 }
 
-.ru-meal-row dt {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+.ru-menu-line dt {
+  font-size: 0.8rem;
+  font-weight: 500;
   color: var(--text-muted);
 }
 
-.ru-meal-row dd {
+.ru-menu-line dd {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   line-height: 1.45;
   color: var(--text-secondary);
 }
 
-.ru-exclusive-badge {
-  font-family: var(--font-mono);
-  font-size: 0.69rem;
+.ru-meal-missing {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  padding: 12px 0;
+}
+
+/* ── Desjejum (layout horizontal com foto real) ──────────────────────────── */
+
+.ru-desjejum {
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+}
+
+.ru-desjejum-photo {
+  background: var(--surface-muted);
+  min-height: 180px;
+}
+
+.ru-desjejum-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ru-desjejum-body {
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ru-desjejum-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ru-desjejum-head h3 {
+  font-size: 1.12rem;
+  font-weight: 700;
+}
+
+.ru-desjejum-note {
+  font-size: 0.78rem;
   font-weight: 600;
-  padding: 3px 9px;
-  border-radius: var(--radius-pill);
-  background: var(--route-soft);
-  border: 1px solid var(--route-border);
   color: var(--route-text);
 }
 
-.ru-desjejum-fallback {
+.ru-desjejum-plain {
   font-size: 0.9rem;
   color: var(--text-secondary);
   line-height: 1.5;
 }
 
-.ru-meal-empty {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 18px 14px;
-  border-radius: var(--radius-md);
-  border: 1px dashed var(--border-strong);
-  color: var(--text-muted);
-  font-size: 0.875rem;
-}
+/* ── Estados vazio / skeleton ────────────────────────────────────────────── */
 
-/* ── Estados vazio / erro / skeleton ─────────────────────────────────────── */
-
-.ru-empty-state {
-  padding: 32px 20px;
+.ru-empty {
+  padding: 40px 24px;
   border-radius: var(--radius-lg);
   border: 1px dashed var(--border-strong);
   background: var(--surface);
@@ -666,79 +803,39 @@
   color: var(--text-secondary);
 }
 
-.ru-empty-state.is-error {
-  border-color: var(--danger-border);
-  background: var(--danger-soft);
-}
-
-.ru-empty-state h3 {
+.ru-empty h3 {
   font-size: 1.05rem;
   color: var(--text);
 }
 
-.ru-empty-state p {
-  font-size: 0.875rem;
-  max-width: 52ch;
+.ru-empty p {
+  font-size: 0.88rem;
+  max-width: 48ch;
   line-height: 1.5;
 }
 
-.ru-empty-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
+.ru-btn-solid {
   margin-top: 6px;
-}
-
-.ru-primary-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  min-height: 40px;
-  padding: 0 16px;
+  min-height: 42px;
+  padding: 0 18px;
   border: none;
   border-radius: var(--radius-btn);
   background: var(--accent);
   color: var(--accent-contrast);
-  font-size: 0.85rem;
+  font-size: 0.86rem;
   font-weight: 700;
   cursor: pointer;
-  transition: background-color 0.15s ease;
 }
 
-.ru-primary-btn:hover {
+.ru-btn-solid:hover {
   background: var(--accent-hover);
 }
 
-.ru-secondary-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 40px;
-  padding: 0 14px;
-  border-radius: var(--radius-btn);
-  border: 1px solid var(--border-strong);
-  background: var(--surface-muted);
-  color: var(--text);
-  font-size: 0.84rem;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.ru-secondary-link:hover {
-  background: var(--surface-elevated);
-}
-
-.ru-skeleton-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.ru-skeleton-card {
-  height: 290px;
+.ru-skeleton {
+  height: 360px;
   border-radius: var(--radius-lg);
   background: var(--surface-muted);
   border: 1px solid var(--border);
@@ -748,208 +845,97 @@
 @keyframes ru-pulse {
   0%,
   100% {
-    opacity: 0.6;
+    opacity: 0.55;
   }
   50% {
-    opacity: 0.95;
+    opacity: 0.9;
   }
 }
 
-/* ── CTA Grupo do WhatsApp (botão único de destaque) ─────────────────────── */
+/* ── Faixa PWA enxuta ────────────────────────────────────────────────────── */
 
-.ru-wa-cta {
-  background: var(--surface);
-  border: 1px solid var(--wa-border);
-  border-radius: var(--radius-lg);
-  padding: 20px 22px;
+.ru-pwa-strip {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  box-shadow: var(--shadow-sm);
+  padding: 16px 0;
+  border-top: 1px solid var(--border);
 }
 
-.ru-wa-copy {
+.ru-pwa-info {
   display: flex;
-  flex-direction: column;
-  gap: 5px;
-  max-width: 58ch;
-}
-
-.ru-wa-eyebrow {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--wa);
-}
-
-.ru-wa-copy h2 {
-  font-size: 1.08rem;
-  font-weight: 700;
-  line-height: 1.3;
-}
-
-.ru-wa-copy p {
-  font-size: 0.875rem;
-  color: var(--text-secondary);
-  line-height: 1.5;
-}
-
-.ru-wa-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  min-height: 46px;
-  padding: 0 20px;
-  border-radius: var(--radius-btn);
-  background: var(--wa);
-  color: var(--wa-contrast);
-  font-size: 0.88rem;
-  font-weight: 700;
-  text-decoration: none;
-  white-space: nowrap;
-  flex-shrink: 0;
-  transition: background-color 0.15s ease, transform 0.15s ease;
-}
-
-.ru-wa-button:hover {
-  background: var(--wa-hover);
-  transform: translateY(-1px);
-}
-
-.ru-wa-icon {
-  flex-shrink: 0;
-}
-
-/* ── Seção PWA Instalável ────────────────────────────────────────────────── */
-
-.ru-pwa-card {
-  background: var(--surface-subtle);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 18px 20px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-}
-
-.ru-pwa-main {
-  display: flex;
-  flex-direction: column;
+  align-items: flex-start;
   gap: 12px;
   max-width: 60ch;
 }
 
-.ru-pwa-header {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-}
-
-.ru-pwa-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-md);
-  background: var(--accent-soft);
-  border: 1px solid var(--accent-border);
+.ru-pwa-lead-icon {
   color: var(--accent);
-  display: flex;
-  align-items: center;
-  justify-content: center;
   flex-shrink: 0;
+  margin-top: 2px;
 }
 
-.ru-pwa-header h2 {
-  font-size: 1rem;
-  font-weight: 700;
-  margin-bottom: 3px;
-}
-
-.ru-pwa-desc {
-  font-size: 0.84rem;
-  color: var(--text-secondary);
+.ru-pwa-info p {
+  font-size: 0.85rem;
   line-height: 1.5;
-}
-
-.ru-pwa-pillars {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.ru-pwa-pillars li {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  font-size: 0.76rem;
-  font-weight: 600;
   color: var(--text-secondary);
 }
 
-.ru-pwa-action {
+.ru-pwa-info strong {
+  color: var(--text);
+}
+
+.ru-pwa-right {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 6px;
+  gap: 4px;
   flex-shrink: 0;
 }
 
-.ru-pwa-button {
+.ru-pwa-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 18px;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 16px;
   border-radius: var(--radius-btn);
-  border: 1px solid var(--accent-border);
-  background: var(--accent);
-  color: var(--accent-contrast);
-  font-size: 0.85rem;
-  font-weight: 700;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.84rem;
+  font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
-.ru-pwa-button:hover {
-  background: var(--accent-hover);
+.ru-pwa-btn:hover {
+  background: var(--surface-elevated);
+  border-color: var(--accent);
 }
 
-.ru-pwa-installed {
+.ru-pwa-done {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 8px 12px;
-  border-radius: var(--radius-pill);
-  background: var(--ok-soft);
-  border: 1px solid var(--ok-border);
-  color: var(--ok);
-  font-size: 0.8rem;
+  gap: 6px;
+  font-size: 0.82rem;
   font-weight: 600;
+  color: var(--ok);
 }
 
-.ru-pwa-hint {
-  font-size: 0.78rem;
+.ru-pwa-tip {
+  font-size: 0.8rem;
   color: var(--text-muted);
-  max-width: 26ch;
   text-align: right;
-  line-height: 1.45;
+  max-width: 28ch;
+  line-height: 1.4;
 }
 
-.ru-pwa-feedback {
-  font-size: 0.76rem;
+.ru-pwa-msg {
+  font-size: 0.78rem;
   color: var(--accent);
 }
 
@@ -957,13 +943,12 @@
 
 .ru-footer {
   border-top: 1px solid var(--border);
-  background: var(--surface-subtle);
 }
 
 .ru-footer-inner {
-  max-width: 980px;
+  max-width: 1040px;
   margin: 0 auto;
-  padding: 16px 20px;
+  padding: 16px 24px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -973,97 +958,91 @@
   color: var(--text-muted);
 }
 
-.ru-footer-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.ru-footer-sync {
+.ru-footer-time {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-}
-
-.ru-footer-hub {
-  color: var(--text-secondary);
-  text-decoration: none;
-  font-weight: 600;
-}
-
-.ru-footer-hub:hover {
-  color: var(--text);
 }
 
 /* ── Responsivo Mobile (<= 768px) ────────────────────────────────────────── */
 
 @media (max-width: 768px) {
-  .ru-topbar-inner {
-    padding: 8px 14px;
+  .ru-nav-inner {
+    padding: 8px 16px;
   }
 
-  .ru-refresh-btn,
-  .ru-copy-btn,
-  .ru-period-toggle {
+  .ru-icon-btn {
     min-height: 44px;
-  }
-
-  .ru-refresh-btn span {
-    display: none;
-  }
-
-  .ru-refresh-btn {
     min-width: 44px;
     padding: 0;
   }
 
-  .ru-main {
-    padding: 18px 14px 36px;
-    gap: 16px;
-  }
-
-  .ru-weekday-tab {
-    min-height: 52px;
-    padding: 6px 2px;
-  }
-
-  .ru-today-pill {
+  .ru-icon-btn span {
     display: none;
   }
 
-  .ru-weekday-tab.is-today .ru-weekday-name::after {
-    content: ' •';
-    color: var(--accent);
+  .ru-container {
+    padding: 20px 16px 40px;
+    gap: 24px;
   }
 
+  .ru-hero {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .ru-hero-media {
+    order: -1;
+  }
+
+  .ru-hero-copy h1 {
+    max-width: none;
+  }
+
+  .ru-wa-btn {
+    width: 100%;
+  }
+
+  .ru-recess-grid,
   .ru-meals-grid,
-  .ru-desjejum-grid,
-  .ru-skeleton-grid {
+  .ru-desjejum {
     grid-template-columns: 1fr;
   }
 
-  .ru-period-top,
-  .ru-wa-cta,
-  .ru-pwa-card {
+  .ru-desjejum-photo {
+    aspect-ratio: 16 / 9;
+    min-height: 0;
+  }
+
+  .ru-menu-line {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
+  .ru-vacation-row,
+  .ru-pwa-strip {
     flex-direction: column;
     align-items: stretch;
   }
 
-  .ru-wa-button,
-  .ru-pwa-button {
-    width: 100%;
-  }
-
-  .ru-pwa-action {
+  .ru-pwa-right {
     align-items: stretch;
   }
 
-  .ru-pwa-hint {
-    max-width: none;
+  .ru-pwa-btn {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .ru-pwa-tip {
     text-align: left;
+    max-width: none;
+  }
+
+  .ru-copy-btn {
+    min-height: 44px;
   }
 
   .ru-footer-inner {
-    padding: 14px;
+    padding: 14px 16px;
   }
 }

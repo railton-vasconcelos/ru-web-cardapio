@@ -1,30 +1,29 @@
-import {
-  Apple,
-  CupSoda,
-  Leaf,
-  Salad,
-  Soup,
-  Utensils,
-  UtensilsCrossed,
-} from 'lucide-react';
+import { Leaf, UtensilsCrossed } from 'lucide-react';
 import type { MealItems } from '../types';
-import { MealIllustration } from './MealIllustration';
 
 interface MealCardProps {
   variant: 'almoco' | 'jantar';
   title: string;
   scheduleHint: string;
+  campusNote: string;
   meal?: MealItems;
 }
 
-interface SecondaryRow {
-  key: string;
-  label: string;
-  items: string[];
-  icon: typeof Soup;
-}
+const IMAGE_MAP: Record<'almoco' | 'jantar', { file: string; alt: string }> = {
+  almoco: {
+    file: 'images/almoco.jpg',
+    alt: 'Prato de almoço com arroz, carne grelhada e salada fresca',
+  },
+  jantar: {
+    file: 'images/jantar.jpg',
+    alt: 'Prato quente de jantar com arroz e ensopado temperado',
+  },
+};
 
-export function MealCard({ variant, title, scheduleHint, meal }: MealCardProps) {
+export function MealCard({ variant, title, scheduleHint, campusNote, meal }: MealCardProps) {
+  const image = IMAGE_MAP[variant];
+  const imgSrc = `${import.meta.env.BASE_URL}${image.file}`;
+
   const hasAnyItem =
     Boolean(meal) &&
     (meal!.principal.length > 0 ||
@@ -35,77 +34,68 @@ export function MealCard({ variant, title, scheduleHint, meal }: MealCardProps) 
       Boolean(meal!.sobremesa?.length) ||
       Boolean(meal!.suco?.length));
 
-  const secondaryRows: SecondaryRow[] = meal
+  const secondaryRows = meal
     ? [
-        { key: 'acompanhamentos', label: 'Acompanhamento', items: meal.acompanhamentos, icon: Utensils },
-        { key: 'guarnicao', label: 'Guarnição', items: meal.guarnicao ?? [], icon: Soup },
-        { key: 'salada', label: 'Salada', items: meal.salada ?? [], icon: Salad },
-        { key: 'sobremesa', label: 'Sobremesa', items: meal.sobremesa ?? [], icon: Apple },
-        { key: 'suco', label: 'Suco', items: meal.suco ?? [], icon: CupSoda },
+        { key: 'acompanhamentos', label: 'Acompanhamento', items: meal.acompanhamentos },
+        { key: 'guarnicao', label: 'Guarnição', items: meal.guarnicao ?? [] },
+        { key: 'salada', label: 'Salada', items: meal.salada ?? [] },
+        { key: 'sobremesa', label: 'Sobremesa', items: meal.sobremesa ?? [] },
+        { key: 'suco', label: 'Suco', items: meal.suco ?? [] },
       ].filter((row) => row.items.length > 0)
     : [];
 
   return (
-    <article className={`ru-meal-card ru-meal-${variant}`}>
-      <header className="ru-meal-header">
-        <MealIllustration variant={variant} />
-        <div className="ru-meal-heading">
-          <div className="ru-meal-title-row">
-            <h2>{title}</h2>
-            <span className="ru-meal-time">{scheduleHint}</span>
+    <article className="ru-meal">
+      <div className="ru-meal-cover">
+        <img src={imgSrc} alt={image.alt} loading="lazy" />
+        <div className="ru-meal-cover-scrim" aria-hidden="true" />
+        <div className="ru-meal-cover-meta">
+          <div>
+            <h3>{title}</h3>
+            <span className="ru-meal-cover-campus">{campusNote}</span>
           </div>
-          <p className="ru-meal-sub">
-            {variant === 'almoco' ? 'Refeição principal do dia' : 'Refeição noturna · Pici I e Benfica'}
-          </p>
+          <span className="ru-meal-hours">{scheduleHint}</span>
         </div>
-      </header>
+      </div>
 
-      {!hasAnyItem ? (
-        <div className="ru-meal-empty">
-          <UtensilsCrossed size={18} strokeWidth={1.75} aria-hidden="true" />
-          <span>Cardápio não informado para esta refeição.</span>
-        </div>
-      ) : (
-        <div className="ru-meal-body">
-          {meal!.principal.length > 0 && (
-            <div className="ru-dish-highlight">
-              <span className="ru-dish-kicker">Principal</span>
-              <ul className="ru-dish-main-list">
-                {meal!.principal.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </div>
-          )}
+      <div className="ru-meal-content">
+        {!hasAnyItem ? (
+          <div className="ru-meal-missing">
+            <UtensilsCrossed size={16} strokeWidth={1.75} aria-hidden="true" />
+            <span>Cardápio ainda não publicado para esta refeição.</span>
+          </div>
+        ) : (
+          <>
+            {meal!.principal.length > 0 && (
+              <div className="ru-main-course">
+                <span className="ru-course-label">Prato principal</span>
+                <p className="ru-course-title">{meal!.principal.join(' / ')}</p>
+              </div>
+            )}
 
-          {meal!.vegetariano.length > 0 && (
-            <div className="ru-dish-veg">
-              <span className="ru-veg-badge">
-                <Leaf size={13} strokeWidth={2} aria-hidden="true" />
-                Vegetariano
-              </span>
-              <p className="ru-dish-veg-text">{meal!.vegetariano.join(' · ')}</p>
-            </div>
-          )}
+            {meal!.vegetariano.length > 0 && (
+              <div className="ru-veg-course">
+                <span className="ru-veg-label">
+                  <Leaf size={13} strokeWidth={2.1} aria-hidden="true" />
+                  Opção vegetariana
+                </span>
+                <p className="ru-veg-value">{meal!.vegetariano.join(' / ')}</p>
+              </div>
+            )}
 
-          {secondaryRows.length > 0 && (
-            <dl className="ru-meal-grid">
-              {secondaryRows.map((row) => {
-                const Icon = row.icon;
-                return (
-                  <div key={row.key} className="ru-meal-row">
-                    <dt>
-                      <Icon size={14} strokeWidth={1.9} aria-hidden="true" />
-                      <span>{row.label}</span>
-                    </dt>
+            {secondaryRows.length > 0 && (
+              <dl className="ru-menu-table">
+                {secondaryRows.map((row) => (
+                  <div key={row.key} className="ru-menu-line">
+                    <dt>{row.label}</dt>
                     <dd>{row.items.join(', ')}</dd>
                   </div>
-                );
-              })}
-            </dl>
-          )}
-        </div>
-      )}
+                ))}
+              </dl>
+            )}
+          </>
+        )}
+      </div>
     </article>
   );
 }

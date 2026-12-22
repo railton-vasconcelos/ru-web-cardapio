@@ -40,7 +40,7 @@ export default defineConfig({
         skipWaiting: true,
         clientsClaim: true,
         cleanupOutdatedCaches: true,
-        globPatterns: ['**/*.{js,css,html,svg,json,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,json,woff2,jpg}'],
         runtimeCaching: [
           {
             urlPattern: /\/api\/menu\/(week|today)/i,

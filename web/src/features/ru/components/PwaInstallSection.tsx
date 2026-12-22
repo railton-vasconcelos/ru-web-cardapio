@@ -1,76 +1,49 @@
-import { CheckCircle2, Download, ShieldCheck, Smartphone, WifiOff } from 'lucide-react';
+import { Check, Download, Smartphone } from 'lucide-react';
 import { useState } from 'react';
 import { usePwaInstall } from '../hooks/usePwaInstall';
 
 export function PwaInstallSection() {
   const { canPromptInstall, isInstalled, isIosSafari, promptInstall } = usePwaInstall();
-  const [installMessage, setInstallMessage] = useState<string | null>(null);
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
   const handleInstall = async () => {
     const outcome = await promptInstall();
-    if (outcome === 'accepted') {
-      setInstallMessage('Instalado na tela inicial.');
-    } else if (outcome === 'dismissed') {
-      setInstallMessage('Instalação cancelada — você pode instalar quando quiser.');
-    }
+    if (outcome === 'accepted') setStatusMsg('Adicionado à tela inicial.');
+    else if (outcome === 'dismissed') setStatusMsg('Instalação cancelada.');
   };
 
   return (
-    <section className="ru-pwa-card" aria-label="Aplicativo instalável do navegador">
-      <div className="ru-pwa-main">
-        <div className="ru-pwa-header">
-          <div className="ru-pwa-icon" aria-hidden="true">
-            <Smartphone size={18} strokeWidth={1.85} />
-          </div>
-          <div>
-            <h2>Instale direto pelo navegador</h2>
-            <p className="ru-pwa-desc">
-              Aplicativo nativo do navegador (PWA): fica na sua tela inicial sem passar por loja de
-              apps, sem cadastro e mantendo o último cardápio salvo para abrir offline no ônibus ou
-              no campus.
-            </p>
-          </div>
-        </div>
-
-        <ul className="ru-pwa-pillars">
-          <li>
-            <Download size={14} strokeWidth={2} aria-hidden="true" />
-            <span>Sem loja de apps</span>
-          </li>
-          <li>
-            <ShieldCheck size={14} strokeWidth={2} aria-hidden="true" />
-            <span>Sem coleta de dados pessoais</span>
-          </li>
-          <li>
-            <WifiOff size={14} strokeWidth={2} aria-hidden="true" />
-            <span>Funciona offline</span>
-          </li>
-        </ul>
+    <section className="ru-pwa-strip" aria-label="Instalar aplicativo no celular">
+      <div className="ru-pwa-info">
+        <Smartphone size={18} strokeWidth={1.75} className="ru-pwa-lead-icon" aria-hidden="true" />
+        <p>
+          <strong>Use como aplicativo no celular.</strong> Instala direto pelo navegador — sem loja
+          de apps, sem coleta de dados pessoais e abre offline com o último cardápio salvo.
+        </p>
       </div>
 
-      <div className="ru-pwa-action">
+      <div className="ru-pwa-right">
         {isInstalled ? (
-          <span className="ru-pwa-installed">
-            <CheckCircle2 size={16} strokeWidth={2} aria-hidden="true" />
-            App instalado neste aparelho
+          <span className="ru-pwa-done">
+            <Check size={15} strokeWidth={2.2} aria-hidden="true" />
+            Instalado
           </span>
         ) : canPromptInstall ? (
-          <button type="button" className="ru-pwa-button" onClick={handleInstall}>
-            <Download size={16} strokeWidth={2} aria-hidden="true" />
-            <span>Instalar no celular</span>
+          <button type="button" className="ru-pwa-btn" onClick={handleInstall}>
+            <Download size={15} strokeWidth={2} aria-hidden="true" />
+            <span>Instalar app</span>
           </button>
         ) : isIosSafari ? (
-          <p className="ru-pwa-hint">
-            No iPhone/Safari: toque em <strong>Compartilhar</strong> e depois em{' '}
+          <span className="ru-pwa-tip">
+            No Safari: toque em <strong>Compartilhar</strong> e em{' '}
             <strong>Adicionar à Tela de Início</strong>.
-          </p>
+          </span>
         ) : (
-          <p className="ru-pwa-hint">
-            Abra o menu do navegador e toque em <strong>Instalar aplicativo</strong> ou{' '}
-            <strong>Adicionar à tela inicial</strong>.
-          </p>
+          <span className="ru-pwa-tip">
+            No menu do navegador, escolha <strong>Instalar aplicativo</strong>.
+          </span>
         )}
-        {installMessage && <span className="ru-pwa-feedback">{installMessage}</span>}
+        {statusMsg && <span className="ru-pwa-msg">{statusMsg}</span>}
       </div>
     </section>
   );

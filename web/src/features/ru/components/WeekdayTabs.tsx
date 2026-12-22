@@ -15,13 +15,12 @@ export function WeekdayTabs({ days, selectedDay, todayIsoDate, onSelect }: Weekd
   }
 
   return (
-    <nav className="ru-weekday-nav" aria-label="Dias da semana">
-      <div className="ru-weekday-list" role="tablist" aria-label="Selecionar dia do cardápio">
+    <nav className="ru-days-bar" aria-label="Dias da semana">
+      <div className="ru-days-track" role="tablist" aria-label="Selecionar dia do cardápio">
         {WEEKDAY_ORDER.map((weekday) => {
           const day = byWeekday.get(weekday);
           const isSelected = selectedDay === weekday;
           const isToday = day?.date === todayIsoDate;
-          const isClosed = day?.status === 'sem_funcionamento';
 
           return (
             <button
@@ -32,14 +31,14 @@ export function WeekdayTabs({ days, selectedDay, todayIsoDate, onSelect }: Weekd
               aria-selected={isSelected}
               aria-controls="ru-day-panel"
               aria-label={`${WEEKDAY_FULL[weekday]}${day ? `, ${formatDateShort(day.date)}` : ''}${isToday ? ' (hoje)' : ''}`}
-              className={`ru-weekday-tab${isSelected ? ' is-active' : ''}${isToday ? ' is-today' : ''}${isClosed ? ' is-closed' : ''}`}
+              className={`ru-day-tab${isSelected ? ' is-active' : ''}${isToday ? ' is-today' : ''}`}
               onClick={() => onSelect(weekday)}
             >
-              <span className="ru-weekday-top">
-                <span className="ru-weekday-name">{WEEKDAY_SHORT[weekday]}</span>
-                {isToday && <span className="ru-today-pill">Hoje</span>}
+              <span className="ru-day-tab-name">
+                {WEEKDAY_SHORT[weekday]}
+                {isToday && <span className="ru-day-dot" aria-hidden="true" />}
               </span>
-              <span className="ru-weekday-date">
+              <span className="ru-day-tab-date">
                 {day ? formatDateShort(day.date) : '--/--'}
               </span>
             </button>

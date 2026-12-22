@@ -1,6 +1,4 @@
-import { Apple, Coffee, Croissant, Sparkles } from 'lucide-react';
 import type { DesjejumInfo } from '../types';
-import { MealIllustration } from './MealIllustration';
 
 interface DesjejumCardProps {
   desjejum?: DesjejumInfo;
@@ -9,44 +7,44 @@ interface DesjejumCardProps {
 export function DesjejumCard({ desjejum }: DesjejumCardProps) {
   if (!desjejum || desjejum.itens.length === 0) return null;
 
+  const imgSrc = `${import.meta.env.BASE_URL}images/desjejum.jpg`;
+
   const groups = [
-    { key: 'bebidas', label: 'Bebidas', items: desjejum.bebidas, icon: Coffee },
-    { key: 'paes', label: 'Pães', items: desjejum.paes, icon: Croissant },
-    { key: 'frutas', label: 'Frutas', items: desjejum.frutas, icon: Apple },
-    { key: 'especial', label: 'Especial', items: desjejum.especial, icon: Sparkles },
+    { key: 'bebidas', label: 'Bebidas', items: desjejum.bebidas },
+    { key: 'paes', label: 'Pães', items: desjejum.paes },
+    { key: 'frutas', label: 'Frutas', items: desjejum.frutas },
+    { key: 'especial', label: 'Especial', items: desjejum.especial },
   ].filter((g) => g.items.length > 0);
 
   return (
-    <article className="ru-desjejum-card">
-      <header className="ru-meal-header">
-        <MealIllustration variant="desjejum" />
-        <div className="ru-meal-heading">
-          <div className="ru-meal-title-row">
-            <h2>Desjejum</h2>
-            <span className="ru-exclusive-badge">Exclusivo Residência / Auxílio Moradia</span>
-          </div>
-          <p className="ru-meal-sub">Café da manhã servido aos residentes universitários</p>
-        </div>
-      </header>
+    <article className="ru-desjejum">
+      <div className="ru-desjejum-photo">
+        <img
+          src={imgSrc}
+          alt="Café da manhã com café preto, pão crocante e acompanhamentos"
+          loading="lazy"
+        />
+      </div>
 
-      {groups.length > 0 ? (
-        <dl className="ru-desjejum-grid">
-          {groups.map((group) => {
-            const Icon = group.icon;
-            return (
-              <div key={group.key} className="ru-meal-row">
-                <dt>
-                  <Icon size={14} strokeWidth={1.9} aria-hidden="true" />
-                  <span>{group.label}</span>
-                </dt>
+      <div className="ru-desjejum-body">
+        <div className="ru-desjejum-head">
+          <h3>Desjejum</h3>
+          <span className="ru-desjejum-note">Exclusivo Residência Universitária e Auxílio Moradia</span>
+        </div>
+
+        {groups.length > 0 ? (
+          <dl className="ru-menu-table ru-desjejum-table">
+            {groups.map((group) => (
+              <div key={group.key} className="ru-menu-line">
+                <dt>{group.label}</dt>
                 <dd>{group.items.join(', ')}</dd>
               </div>
-            );
-          })}
-        </dl>
-      ) : (
-        <p className="ru-desjejum-fallback">{desjejum.itens.join(', ')}</p>
-      )}
+            ))}
+          </dl>
+        ) : (
+          <p className="ru-desjejum-plain">{desjejum.itens.join(', ')}</p>
+        )}
+      </div>
     </article>
   );
 }
