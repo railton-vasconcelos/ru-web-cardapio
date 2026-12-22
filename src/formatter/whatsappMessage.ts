@@ -1,3 +1,4 @@
+import { getRuPeriodStatus } from '../config/vacationSchedule.js';
 import type { DayMenu, DesjejumInfo, MealItems, Weekday } from '../types/menu.js';
 
 const WEEKDAY_LABEL: Record<Weekday, string> = {
@@ -74,10 +75,13 @@ export function formatDailyWhatsAppMessage(
   tomorrow?: DayMenu,
   isStale = false
 ): string {
+  const periodStatus = getRuPeriodStatus(today.date);
+  const subtitle = periodStatus.campusSubtitle ?? 'Pici • Benfica • Porangabuçu • Labomar';
+
   const header = [
     `🍽️ *CARDÁPIO RU UFC — FORTALEZA*`,
     `📅 *${WEEKDAY_LABEL[today.weekday]}, ${formatDateBr(today.date)}*`,
-    `📍 _Pici • Benfica • Porangabuçu • Labomar_`,
+    `📍 _${subtitle}_`,
     '━━━━━━━━━━━━━━━━━━',
   ];
 
@@ -112,6 +116,10 @@ export function formatDailyWhatsAppMessage(
         if (jantarSpoiler) sections.push(`🌙 *Jantar:* ${jantarSpoiler}`);
       }
     }
+  }
+
+  if (periodStatus.vacationFooterLines && periodStatus.vacationFooterLines.length > 0) {
+    sections.push('', '━━━━━━━━━━━━━━━━━━', ...periodStatus.vacationFooterLines);
   }
 
   if (isStale) {

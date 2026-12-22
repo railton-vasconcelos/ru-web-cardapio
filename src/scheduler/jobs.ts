@@ -1,4 +1,5 @@
 import type { EnvConfig } from '../config/env.js';
+import { getRuPeriodStatus } from '../config/vacationSchedule.js';
 import type { EvolutionDispatcher } from '../dispatcher/evolutionClient.js';
 import { formatDailyWhatsAppMessage } from '../formatter/whatsappMessage.js';
 import { renderWeeklyCardPng } from '../renderer/weeklyCard.js';
@@ -48,6 +49,13 @@ export async function syncWeeklyMenuJob(
   { quiet = false }: { quiet?: boolean } = {}
 ): Promise<WeeklyMenu | null> {
   const { isoDate } = getLocalDateParts(now, env.TZ);
+  const periodStatus = getRuPeriodStatus(isoDate);
+  if (periodStatus.mode === 'closed_recess') {
+    console.log(`🏖️ [Sync] Recesso do RU (${isoDate}): sincronização pausada até 04/01.`);
+    await store.savePendingDispatch(null).catch(() => null);
+    return null;
+  }
+
   const weekId = getIsoWeekId(isoDate);
   const targets = getWeekdaysForDate(isoDate);
   const baseUrl = env.RU_MENU_URL.replace(/\/$/, '');
@@ -154,6 +162,13 @@ export async function dispatchDailyJob(
   now = new Date()
 ): Promise<void> {
   const { isoDate, dayOfWeek } = getLocalDateParts(now, env.TZ);
+  const periodStatus = getRuPeriodStatus(isoDate);
+  if (periodStatus.mode === 'closed_recess') {
+    console.log(`🏖️ [Dispatch] Recesso do RU (${isoDate}): nenhum disparo até 04/01.`);
+    await store.savePendingDispatch(null).catch(() => null);
+    return;
+  }
+
   const isMonday = dayOfWeek === 1;
   const targetJid = resolveTargetJid(env);
   const menu = await store.loadLatestMenu();
@@ -196,6 +211,11 @@ export async function retryPendingDispatchJob(
   now = new Date()
 ): Promise<void> {
   const { isoDate } = getLocalDateParts(now, env.TZ);
+  if (getRuPeriodStatus(isoDate).mode === 'closed_recess') {
+    await store.savePendingDispatch(null).catch(() => null);
+    return;
+  }
+
   const pending = await store.loadPendingDispatch();
   if (!pending || pending.date !== isoDate) return;
 
